@@ -2,64 +2,89 @@
 #include <cstdio>
 #include <string>
 #include <array>
-#include <unistd.h>
+#include <unistd.h> 
+#include <utility>
 
-class VString : public V1 {
-public:
-	VString(std::string content) : content(content) { }
-	std::string content;
+
+class Triple{
+	private:
+	int _i;
+	int _j;
+	int _k;
+	public:
+	Triple(int i, int j, int k): _i(i), _j(j), _k(k){}
+	int get(int index) const{
+		switch (index)
+		{
+		case 0:
+			return _i;
+		case 1:
+			return _j;
+		default:
+			return _k;
+		}
+	}
 };
 
-class KChar : public K2, public K3{
+class KIndexTriplet : public K1{
+	public:
+	const Triple matrix_indexes;
+	KIndexTriplet(int i, int j, int k): matrix_indexes(i, j, k) {}
+};
+
+class VScalar : public V1 {
 public:
-	KChar(char c) : c(c) { }
+	VScalar(int lhs, int rhs) : scalars(lhs, rhs) { }
+	std::pair<int, int> scalars;
+};
+
+class VResult : public V2, public V3{
+public:
+	int _res;
+	VResult(int res): _res(res){}
+};
+
+
+class KIndexPair : public K2, public K3{
+public:
+	int _i;
+	int _j;
+	KIndexPair(int i, int j) : _i(i), _j(j) { }
 	virtual bool operator<(const K2 &other) const {
-		return c < static_cast<const KChar&>(other).c;
+		return (_i < static_cast<const KIndexPair&> (other)._i)
+			|| (_i == static_cast<const KIndexPair&> (other)._i
+				&& _j < static_cast<const KIndexPair&> (other)._j);
 	}
 	virtual bool operator<(const K3 &other) const {
-		return c < static_cast<const KChar&>(other).c;
+		return (_i < static_cast<const KIndexPair&> (other)._i)
+			|| (_i == static_cast<const KIndexPair&> (other)._i
+				&& _j < static_cast<const KIndexPair&> (other)._j);
 	}
-	char c;
 };
-
-class VCount : public V2, public V3{
-public:
-	VCount(int count) : count(count) { }
-	int count;
-};
-
 
 class CounterClient : public MapReduceClient {
 public:
 	void map(const K1* key, const V1* value, void* context) const {
-		std::array<int, 256> counts;
-		counts.fill(0);
-		for(const char& c : static_cast<const VString*>(value)->content) {
-			counts[(unsigned char) c]++;
-		}
+		const KIndexTriplet * k1 =  static_cast<const KIndexTriplet*>(key);
+		const VScalar *v1 = static_cast<const VScalar*> (value);
 		
-		for (int i = 0; i < 256; ++i) {
-			if (counts[i] == 0)
-				continue;
-
-			KChar* k2 = new KChar(i);
-			VCount* v2 = new VCount(counts[i]);
-			usleep(150000);
-			emit2(k2, v2, context);
-		}
+		KIndexPair* k2 = new KIndexPair(k1->matrix_indexes.get(0), k1->matrix_indexes.get(1));
+		VResult* v2 = new VResult(v1->scalars.first * v1->scalars.second);
+		usleep(150000);
+		emit2(k2, v2, context);
 	}
+	
 
-	virtual void reduce(const IntermediateVec* pairs, 
-		void* context) const {
-		const char c = static_cast<const KChar*>(pairs->at(0).first)->c;
+	virtual void reduce(const IntermediateVec* pairs, void* context) const {
+		KIndexPair* k3 = new KIndexPair(static_cast<const KIndexPair*>(pairs->at(0).first)->_i,
+		static_cast<const KIndexPair*>(pairs->at(0).first)->_j);
 		int count = 0;
 		for(const IntermediatePair& pair: *pairs) {
-			count += static_cast<const VCount*>(pair.second)->count;
+			count += static_cast<const VResult*>(pair.second)->_res;
 			delete pair.first;
 			delete pair.second;
 		}
-		KChar* k3 = new KChar(c);
-		VCount* v3 = new VCount(count);
+		VResult* v3 = new VResult(count);
 		usleep(150000);
 		emit3(k3, v3, context);
 	}
@@ -71,6 +96,7 @@ int main(int argc, char** argv)
 	CounterClient client;
 	InputVec inputVec;
 	OutputVec outputVec;
+
 	VString s1("This string is full of characters");
 	VString s2("Multithreading is awesome");
 	VString s3("race conditions are bad");
