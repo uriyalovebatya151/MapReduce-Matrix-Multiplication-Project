@@ -4,6 +4,7 @@
 #include <array>
 #include <unistd.h> 
 #include <utility>
+#include <vector>
 
 
 class Triple{
@@ -30,6 +31,10 @@ class KIndexTriplet : public K1{
 	public:
 	const Triple matrix_indexes;
 	KIndexTriplet(int i, int j, int k): matrix_indexes(i, j, k) {}
+	
+	virtual bool operator<(const K1 &other) const {
+		return false;
+	}
 };
 
 class VScalar : public V1 {
@@ -93,16 +98,26 @@ public:
 
 int main(int argc, char** argv)
 {
+	///deal with lagal and illegal argv///
 	CounterClient client;
 	InputVec inputVec;
 	OutputVec outputVec;
+	std::vector<std::vector<double>> matrix1;
+	std::vector<std::vector<double>> matrix2;
+	for (size_t i = 0; i < matrix1.size(); i++) {
+		for (size_t j = 0; j < matrix1[i].size(); j++){
+			for (size_t k = 0; k < matrix2[j].size(); k++)
+			{
+				KIndexTriplet key(i, j, k);
+				VScalar val(matrix1[i][j], matrix2[j][k]);
+				inputVec.push_back({&key, &val});
 
-	VString s1("This string is full of characters");
-	VString s2("Multithreading is awesome");
-	VString s3("race conditions are bad");
-	inputVec.push_back({nullptr, &s1});
-	inputVec.push_back({nullptr, &s2});
-	inputVec.push_back({nullptr, &s3});
+			}
+			
+		}
+		
+	}
+	
 	JobState state;
     JobState last_state={UNDEFINED_STAGE,0};
 	JobHandle job = startMapReduceJob(client, inputVec, outputVec, 4);
@@ -125,10 +140,10 @@ int main(int argc, char** argv)
 	closeJobHandle(job);
 	
 	for (OutputPair& pair: outputVec) {
-		char c = ((const KChar*)pair.first)->c;
-		int count = ((const VCount*)pair.second)->count;
-		printf("The character %c appeared %d time%s\n", 
-			c, count, count > 1 ? "s" : "");
+		const KIndexPair* index = (const KIndexPair*)pair.first;
+		int result = ((const VResult*)pair.second)->_res;
+		printf("in line %d column %d the result is %d\n", 
+			index->_i, index->_j, result);
 		delete pair.first;
 		delete pair.second;
 	}
