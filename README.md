@@ -42,18 +42,18 @@ If loading from a file, the file should be structured as follows:
 ### Example input file:
 2 3 2  
 1 2 7  
-3 4 8
+3 4 8  
 5 6  
 7 8  
 9 10  
 
 
 This file represents two matrices: 
-- Matrix A (2x3):
+- Matrix A (2x3):  
 1 2 7  
 3 4 8
 
-- Matrix B (3x2):
+- Matrix B (3x2):  
 5 6  
 7 8  
 9 10  
@@ -63,10 +63,10 @@ This file represents two matrices:
 
 For the matrices above, the output matrix would be:
 
-C[0][0] = 92
-C[0][1] = 102
-C[1][0] = 141
-C[1][1] = 157
+C[0][0] = 92  
+C[0][1] = 102  
+C[1][0] = 141  
+C[1][1] = 157  
 
 
 ## File Structure
