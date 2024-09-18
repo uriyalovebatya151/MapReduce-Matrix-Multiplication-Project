@@ -79,25 +79,26 @@ This will generate the matrix_multiply executable.
 
 ## How to Run
 1. **Run with default hardcoded matrices:**
-
+```bash
 ./matrix_multiply
+```
 
 2. **Run with input from a file:**
-
+```bash
 ./matrix_multiply input.txt
-
+```
 
 
 ## Example Run
 When running the program with the file input.txt (structured as described earlier), you will see output similar to the following:
 
-Stage 1, 50.00%
-Stage 2, 100.00%
-Job done!
-C[0][0] = 92
-C[0][1] = 102
-C[1][0] = 141
-C[1][1] = 157
+Stage 1, 50.00%  
+Stage 2, 100.00%  
+Job done!  
+C[0][0] = 92  
+C[0][1] = 102  
+C[1][0] = 141  
+C[1][1] = 157  
 
 
 This output shows the progress of the MapReduce job and the final result of the matrix multiplication.
