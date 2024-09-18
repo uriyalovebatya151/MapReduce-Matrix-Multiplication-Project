@@ -57,14 +57,14 @@ C[1][1] = 157
 
 
 ## File Structure
-.
-├── Makefile                  # Build configuration for the project
-├── MapReduceFramework.h      # Header for the MapReduce framework
-├── MapReduceFramework.cpp    # Implementation of the MapReduce framework
-├── MapReduceClient.h         # Header for the matrix multiplication client
-├── MapReduceClient.cpp       # Implementation of the matrix multiplication client
-├── input.txt                 # Example input file for matrix multiplication
-└── README.md                 # This README file
+.  
+├── Makefile                  # Build configuration for the project  
+├── MapReduceFramework.h      # Header for the MapReduce framework  
+├── MapReduceFramework.cpp    # Implementation of the MapReduce framework  
+├── MapReduceClient.h         # Header for the matrix multiplication client  
+├── MapReduceClient.cpp       # Implementation of the matrix multiplication client  
+├── input.txt                 # Example input file for matrix multiplication  
+└── README.md                 # This README file  
 
 
 
