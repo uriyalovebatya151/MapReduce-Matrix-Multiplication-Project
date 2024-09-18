@@ -2,16 +2,20 @@
 
 ## Overview
 
-This project demonstrates the use of the MapReduce framework to solve the matrix multiplication problem. Matrix multiplication is a common computational task in fields like scientific computing, machine learning, and data analysis. We chose to implement this problem using the MapReduce paradigm to showcase how large-scale matrix operations can be efficiently parallelized across multiple threads.
+This project demonstrates the use of the MapReduce framework to solve the matrix multiplication problem.  
+Matrix multiplication is a common computational task in fields like scientific computing, machine learning, and data analysis.  
+We chose to implement this problem using the MapReduce paradigm to showcase how large-scale matrix operations can be efficiently parallelized across multiple threads.  
 
-We developed the MapReduce framework as part of an operating systems course at the university. This framework supports parallel processing through the use of `map`, `reduce`, and `emit` operations. Building on that, we created the matrix multiplication client as part of this project to demonstrate a practical use case for the framework, showcasing its ability to handle common computational tasks like matrix multiplication efficiently in parallel.
+We developed the MapReduce framework as part of an operating systems course at the university.  
+This framework supports parallel processing through the use of `map`, `reduce`, and `emit` operations.  
+Building on that, we created the matrix multiplication client as part of this project to demonstrate a practical use case for the framework, showcasing its ability to handle common computational tasks like matrix multiplication efficiently in parallel.
 
 ## Features
 
-- **Parallel Processing**: Efficient parallel computation of matrix multiplication using MapReduce.
-- **Scalability**: The solution is scalable and can be executed with a configurable number of worker threads.
-- **File Input**: Supports reading matrix data from files, allowing for easy experimentation with different matrices.
-- **Custom MapReduce Framework**: A simplified MapReduce framework is included, supporting the `map`, `reduce`, and `emit` operations, allowing for other computational tasks to be plugged into the system.
+- **Parallel Processing**: Efficient parallel computation of matrix multiplication using MapReduce.  
+- **Scalability**: The solution is scalable and can be executed with a configurable number of worker threads.  
+- **File Input**: Supports reading matrix data from files, allowing for easy experimentation with different matrices.  
+- **Custom MapReduce Framework**: A simplified MapReduce framework is included, supporting the `map`, `reduce`, and `emit` operations, allowing for other computational tasks to be plugged into the system.  
 
 ## How It Works
 
@@ -20,30 +24,39 @@ We developed the MapReduce framework as part of an operating systems course at t
 In this implementation, the matrix multiplication problem is transformed into a MapReduce problem:
 
 1. **Map Phase**: 
-    - Each element of the output matrix is computed by performing partial scalar products between corresponding rows of the first matrix and columns of the second matrix.
-    - Each `map` task calculates the scalar product of a row from Matrix A and a column from Matrix B and emits the partial result.
+    - Each element of the output matrix is computed by performing partial scalar products between corresponding rows of the first matrix and columns of the second matrix.  
+    - Each `map` task calculates the scalar product of a row from Matrix A and a column from Matrix B and emits the partial result.  
 
 2. **Reduce Phase**: 
-    - The `reduce` tasks sum up the partial results for each element of the output matrix.
-    - The final matrix result is obtained after all reduce operations are completed.
+    - The `reduce` tasks sum up the partial results for each element of the output matrix.  
+    - The final matrix result is obtained after all reduce operations are completed.  
 
 ### Matrix Input Format
 
-Matrices can either be hardcoded into the program or loaded from a file. If loading from a file, the file should be structured as follows:
+Matrices can either be hardcoded into the program or loaded from a file.  
+If loading from a file, the file should be structured as follows:  
 
 - **First line**: The dimensions of the matrices: `rows_A columns_A columns_B`
 - **Subsequent lines**: Matrix A followed by Matrix B.
 
-Example input file:
-2 3 2 1 2 7 3 4 8 5 6 7 8 9 10
+### Example input file:
+2 3 2  
+1 2 7  
+3 4 8
+5 6  
+7 8  
+9 10  
 
 
 This file represents two matrices: 
 - Matrix A (2x3):
-1 2 7 3 4 8
+1 2 7  
+3 4 8
 
 - Matrix B (3x2):
-5 6 7 8 9 10
+5 6  
+7 8  
+9 10  
 
 
 ### Example Output
@@ -104,9 +117,10 @@ C[1][1] = 157
 This output shows the progress of the MapReduce job and the final result of the matrix multiplication.
 
 ## Project Motivation
-Matrix multiplication is a common problem in parallel computing and is well-suited for the MapReduce model. By breaking down the problem into smaller, independent tasks that can be distributed across multiple workers, we can leverage the parallelism inherent in MapReduce to achieve efficient matrix multiplication, even for large matrices.
+Matrix multiplication is a common problem in parallel computing and is well-suited for the MapReduce model.  
+By breaking down the problem into smaller, independent tasks that can be distributed across multiple workers, we can leverage the parallelism inherent in MapReduce to achieve efficient matrix multiplication, even for large matrices.
 
 ## Future Improvements
-**Distributed Execution:** Extend the framework to support distributed execution across multiple machines.
-**Improved Performance:** Optimize the performance of the framework, especially in terms of memory management and scheduling of tasks.
-**Error Handling:** Add more comprehensive error handling for input files and matrix size mismatches.
+**Distributed Execution:** Extend the framework to support distributed execution across multiple machines.  
+**Improved Performance:** Optimize the performance of the framework, especially in terms of memory management and scheduling of tasks.  
+**Error Handling:** Add more comprehensive error handling for input files and matrix size mismatches.  
