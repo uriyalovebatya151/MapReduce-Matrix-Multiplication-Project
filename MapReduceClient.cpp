@@ -1,3 +1,12 @@
+#ifdef _WIN32
+#include <windows.h>
+#define usleep(x) Sleep((x) / 1000)  // usleep takes microseconds, Sleep takes milliseconds
+#else
+#include <unistd.h>  // for non-Windows systems, usleep is available here
+#endif
+
+
+
 #include "MapReduceFramework.h"
 #include <cstdio>
 #include <string>
@@ -5,6 +14,16 @@
 #include <unistd.h> 
 #include <utility>
 #include <vector>
+#include <fstream>
+#include <iostream>
+#include <sstream>
+
+
+/**
+ * MACROS
+ */
+#define NO_ARGS 1
+#define READ_MATRIX_FROM_FILE 2
 
 
 /**
@@ -131,20 +150,77 @@ public:
 		}
 };
 
-
-int main(int argc, char** argv)
-{
-	///deal with lagal and illegal argv///
-	
-	
-	std::vector<std::vector<int>> matrixA = {{1, 2}, {3, 4}};
-	std::vector<std::vector<int>> matrixB = {{5, 6}, {7, 8}};
-	
-	// Ensure matrix dimensions are compatible for multiplication (A columns == B rows)
-    if (matrixA[0].size() != matrixB.size()) {
-        printf("Incompatible matrix dimensions for multiplication.\n");
-        return 1;
+/**
+ * Read matrices from a file. The first line contains three integers: rows_A, columns_A, columns_B.
+ * Matrix A follows with rows_A x columns_A elements, and Matrix B follows with columns_A x columns_B elements.
+ */
+bool readMatricesFromFile(const std::string& file_name, 
+                          std::vector<std::vector<int>>& matrixA, 
+                          std::vector<std::vector<int>>& matrixB) {
+    std::ifstream input_file(file_name);
+    if (!input_file.is_open()) {
+        std::cerr << "Error opening the file." << std::endl;
+        return false;
     }
+
+    std::string line;
+    // Read the first line which contains the dimensions
+    std::getline(input_file, line);
+    std::istringstream iss(line);
+    int rows_A, cols_A, cols_B;
+    iss >> rows_A >> cols_A >> cols_B;
+
+    // Read Matrix A (rows_A x cols_A)
+    matrixA.resize(rows_A, std::vector<int>(cols_A));
+    for (int i = 0; i < rows_A; ++i) {
+        std::getline(input_file, line);
+        std::istringstream row_stream(line);
+        for (int j = 0; j < cols_A; ++j) {
+            row_stream >> matrixA[i][j];
+        }
+    }
+
+    // Read Matrix B (cols_A x cols_B)
+    matrixB.resize(cols_A, std::vector<int>(cols_B));
+    for (int i = 0; i < cols_A; ++i) {
+        std::getline(input_file, line);
+        std::istringstream row_stream(line);
+        for (int j = 0; j < cols_B; ++j) {
+            row_stream >> matrixB[i][j];
+        }
+    }
+
+    return true;
+}
+
+
+int main(int argc, char** argv) {
+    std::vector<std::vector<int>> matrixA;
+    std::vector<std::vector<int>> matrixB;
+
+    // Check whether matrices are provided as input or should be read from a file
+    if (argc == NO_ARGS) {
+        // Use default matrices if no arguments are provided
+        matrixA = {{1, 2, 7}, {3, 4, 8}};
+        matrixB = {{5, 6}, {7, 8}, {9, 10}};
+    } 
+    else if (argc == READ_MATRIX_FROM_FILE) {
+        std::string file_name = argv[1];
+        if (!readMatricesFromFile(file_name, matrixA, matrixB)) {
+            return EXIT_FAILURE;  // Exit if reading from file fails
+        }
+    } 
+    else {
+        std::cerr << "Usage: " << argv[0] << " [input_file]" << std::endl;
+        return EXIT_FAILURE;
+    }
+
+    // Ensure matrix dimensions are compatible for multiplication (A columns == B rows)
+    if (matrixA[0].size() != matrixB.size()) {
+        std::cerr << "Incompatible matrix dimensions for multiplication.\n";
+        return EXIT_FAILURE;
+    }
+
 
 	MatrixMultiplicationClient client;
 	InputVec inputVec;
